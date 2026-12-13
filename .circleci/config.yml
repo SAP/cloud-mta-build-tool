@@ -698,11 +698,55 @@ jobs:
             git fetch
             git rebase
       - run:
-          # mbt is an unscoped package, do not need to add "--access public" option in npm publish cmd
-          name: publish to npm
+          name: download binaries from github release
           command: |
-            echo "//registry.npmjs.org/:_authToken=$CLOUD_MTA_BOT_NPM_TOKEN" > .npmrc
-            npm install
+            MBT_VERSION=$(cat ./VERSION)
+            BASE_URL="https://github.com/SAP/cloud-mta-build-tool/releases/download/v${MBT_VERSION}"
+            mkdir -p /tmp/mbt-bins
+            curl -fsSL "${BASE_URL}/cloud-mta-build-tool_${MBT_VERSION}_Linux_amd64.tar.gz"   | tar -xz -C /tmp/mbt-bins --transform 's|mbt$|mbt-linux-x64|'
+            curl -fsSL "${BASE_URL}/cloud-mta-build-tool_${MBT_VERSION}_Linux_arm64.tar.gz"   | tar -xz -C /tmp/mbt-bins --transform 's|mbt$|mbt-linux-arm64|'
+            curl -fsSL "${BASE_URL}/cloud-mta-build-tool_${MBT_VERSION}_Darwin_amd64.tar.gz"  | tar -xz -C /tmp/mbt-bins --transform 's|mbt$|mbt-darwin-x64|'
+            curl -fsSL "${BASE_URL}/cloud-mta-build-tool_${MBT_VERSION}_Darwin_arm64.tar.gz"  | tar -xz -C /tmp/mbt-bins --transform 's|mbt$|mbt-darwin-arm64|'
+            curl -fsSL "${BASE_URL}/cloud-mta-build-tool_${MBT_VERSION}_Windows_amd64.tar.gz" | tar -xz -C /tmp/mbt-bins --transform 's|mbt\.exe$|mbt-win32-x64.exe|'
+      - run:
+          name: copy binaries into sub-packages and set version
+          command: |
+            MBT_VERSION=$(cat ./VERSION)
+            declare -A BINS=(
+              [mbt-linux-x64]="mbt-linux-x64"
+              [mbt-linux-arm64]="mbt-linux-arm64"
+              [mbt-darwin-x64]="mbt-darwin-x64"
+              [mbt-darwin-arm64]="mbt-darwin-arm64"
+              [mbt-win32-x64]="mbt-win32-x64.exe"
+            )
+            for PKG in "${!BINS[@]}"; do
+              BIN="${BINS[$PKG]}"
+              DEST="npm-packages/${PKG}/bin"
+              mkdir -p "${DEST}"
+              cp "/tmp/mbt-bins/${BIN}" "${DEST}/${BIN}"
+              chmod 755 "${DEST}/${BIN}"
+              # set version in sub-package package.json
+              sed -i "s/\"version\": \".*\"/\"version\": \"${MBT_VERSION}\"/" "npm-packages/${PKG}/package.json"
+              # fix the optionalDependencies version in sub-package (not needed but keep consistent)
+            done
+            # update optionalDependencies versions in main package.json
+            for SCOPE in linux-x64 linux-arm64 darwin-x64 darwin-arm64 win32-x64; do
+              sed -i "s|\"@mbt-binaries/${SCOPE}\": \".*\"|\"@mbt-binaries/${SCOPE}\": \"${MBT_VERSION}\"|" ./package.json
+            done
+      - run:
+          name: publish sub-packages to npm
+          command: |
+            echo "//registry.npmjs.org/:_authToken=$CLOUD_MTA_BOT_NPM_TOKEN" > ~/.npmrc
+            for PKG in mbt-linux-x64 mbt-linux-arm64 mbt-darwin-x64 mbt-darwin-arm64 mbt-win32-x64; do
+              echo "Publishing @mbt-binaries/${PKG}..."
+              cd npm-packages/${PKG}
+              npm publish --access public
+              cd ~/repo
+            done
+      - run:
+          # mbt is an unscoped package, do not need to add "--access public" option in npm publish cmd
+          name: publish main mbt package to npm
+          command: |
             npm run test
             npm publish
 

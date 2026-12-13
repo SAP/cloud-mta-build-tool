@@ -1,0 +1,16 @@
+{
+  "name": "@mbt-binaries/linux-x64",
+  "version": "1.2.53",
+  "description": "Linux x64 binary for the Cloud MTA Build Tool (mbt)",
+  "os": ["linux"],
+  "cpu": ["x64"],
+  "files": [
+    "bin"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SAP/cloud-mta-build-tool.git"
+  },
+  "author": "SAP SE",
+  "license": "Apache-2.0"
+}

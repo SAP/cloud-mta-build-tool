@@ -6,28 +6,29 @@ var fs = require("fs");
 var os = process.env.BINWRAP_PLATFORM || process.platform;
 var arch = process.env.BINWRAP_ARCH || process.arch;
 
-var requested = os + "-" + arch;
-var current = process.platform + "-" + process.arch;
-if (requested !== current ) {
-  console.error("WARNING: Using binaries for the requested platform (" + requested + ") instead of for the actual platform (" + current + ").")
+var platformMap = {
+  "linux-x64":    "@mbt-binaries/linux-x64",
+  "linux-arm64":  "@mbt-binaries/linux-arm64",
+  "darwin-x64":   "@mbt-binaries/darwin-x64",
+  "darwin-arm64": "@mbt-binaries/darwin-arm64",
+  "win32-x64":    "@mbt-binaries/win32-x64"
+};
+
+var binExt = os === "win32" ? ".exe" : "";
+var platformKey = os + "-" + arch;
+var pkgName = platformMap[platformKey];
+
+if (!pkgName) {
+  console.error("mbt: unsupported platform: " + platformKey);
+  process.exit(1);
 }
 
-var binExt = "";
-if (os == "win32") {
-  binExt = ".exe";
+var binPath;
+try {
+  binPath = require.resolve(pkgName + "/bin/mbt" + binExt);
+} catch (e) {
+  console.error("mbt: could not find binary for " + platformKey + ". Try reinstalling: npm install mbt");
+  process.exit(1);
 }
 
-var unpackedBinPath = path.join(__dirname, "..", "unpacked_bin");
-var binPath = path.join(unpackedBinPath, "mbt" + binExt);
-
-function execBin() {
-  spawn(
-    binPath,
-    process.argv.slice(2),
-    {stdio: 'inherit'}
-  ).on('exit', process.exit);
-}
-
-if (fs.existsSync(binPath)) {
-  execBin();
-}
+spawn(binPath, process.argv.slice(2), { stdio: "inherit" }).on("exit", process.exit);

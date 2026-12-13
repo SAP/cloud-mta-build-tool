@@ -5,11 +5,9 @@
   "main": "index.js",
   "files": [
     "index.js",
-    "install.js",
     "bin"
   ],
   "scripts": {
-    "install": "node install cloud-mta-build-tool",
     "test": "node ./bin/mbt"
   },
   "bin": {
@@ -25,9 +23,11 @@
     "url": "https://github.com/SAP/cloud-mta-build-tool/issues"
   },
   "homepage": "https://github.com/SAP/cloud-mta-build-tool#readme",
-  "dependencies": {
-    "axios": "^1.13.5",
-    "tar": "^7.5.7",
-    "unzip-stream": "^0.3.4"
+  "optionalDependencies": {
+    "@mbt-binaries/linux-x64": "1.2.53",
+    "@mbt-binaries/linux-arm64": "1.2.53",
+    "@mbt-binaries/darwin-x64": "1.2.53",
+    "@mbt-binaries/darwin-arm64": "1.2.53",
+    "@mbt-binaries/win32-x64": "1.2.53"
   }
 }
