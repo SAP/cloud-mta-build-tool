@@ -8,7 +8,7 @@
     "bin"
   ],
   "scripts": {
-    "test": "node ./bin/mbt"
+    "test": "node --check bin/mbt && node --check index.js"
   },
   "bin": {
     "mbt": "bin/mbt"
