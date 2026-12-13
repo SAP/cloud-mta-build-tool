@@ -85,7 +85,7 @@ RUN ARCH= && dpkgArch="$(dpkg --print-architecture)" \
     KEY_IMPORTED=false; \
     for keyserver in hkps://keyserver.ubuntu.com hkps://keys.openpgp.org hkps://pgp.mit.edu; do \
       echo "Trying to import key $key from $keyserver..."; \
-      if gpg --batch --keyserver "$keyserver" --recv-keys "$key" 2>/dev/null; then \
+      if gpg --homedir "$GNUPGHOME" --batch --keyserver "$keyserver" --recv-keys "$key" 2>/dev/null; then \
         echo "Successfully imported key $key from $keyserver"; \
         KEY_IMPORTED=true; \
         break; \
@@ -97,7 +97,7 @@ RUN ARCH= && dpkgArch="$(dpkg --print-architecture)" \
   done \
   && curl -fsSLO --compressed "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-${ARCH}.tar.xz" \
   && curl -fsSLO --compressed "https://nodejs.org/dist/v${NODE_VERSION}/SHASUMS256.txt.asc" \
-  && gpg --batch --decrypt --output SHASUMS256.txt SHASUMS256.txt.asc \
+  && gpg --homedir "$GNUPGHOME" --batch --decrypt --output SHASUMS256.txt SHASUMS256.txt.asc \
   && grep " node-v${NODE_VERSION}-linux-${ARCH}.tar.xz\$" SHASUMS256.txt | sha256sum -c - \
   && tar -xJf "node-v${NODE_VERSION}-linux-${ARCH}.tar.xz" -C /usr/local --strip-components=1 --no-same-owner \
   && rm -rf "$GNUPGHOME" "node-v${NODE_VERSION}-linux-${ARCH}.tar.xz" SHASUMS256.txt.asc SHASUMS256.txt \
@@ -155,7 +155,7 @@ RUN ARCH= && dpkgArch="$(dpkg --print-architecture)" \
     KEY_IMPORTED=false; \
     for keyserver in hkps://keyserver.ubuntu.com hkps://keys.openpgp.org hkps://pgp.mit.edu; do \
       echo "Trying to import key $key from $keyserver..."; \
-      if gpg --batch --keyserver "$keyserver" --recv-keys "$key" 2>/dev/null; then \
+      if gpg --homedir "$GNUPGHOME" --batch --keyserver "$keyserver" --recv-keys "$key" 2>/dev/null; then \
         echo "Successfully imported key $key from $keyserver"; \
         KEY_IMPORTED=true; \
         break; \
@@ -167,7 +167,7 @@ RUN ARCH= && dpkgArch="$(dpkg --print-architecture)" \
   done \
   && curl -fsSLO --compressed https://go.dev/dl/go${GO_VERSION}.${GOOS}-${ARCH}.tar.gz \
   && curl -fsSLO --compressed https://go.dev/dl/go${GO_VERSION}.${GOOS}-${ARCH}.tar.gz.asc \
-  && gpg --batch --verify go${GO_VERSION}.${GOOS}-${ARCH}.tar.gz.asc go${GO_VERSION}.${GOOS}-${ARCH}.tar.gz \
+  && gpg --homedir "$GNUPGHOME" --batch --verify go${GO_VERSION}.${GOOS}-${ARCH}.tar.gz.asc go${GO_VERSION}.${GOOS}-${ARCH}.tar.gz \
   && tar -xvf go${GO_VERSION}.${GOOS}-${ARCH}.tar.gz -C /usr/local \
   && rm -rf "$GNUPGHOME" go${GO_VERSION}.${GOOS}-${ARCH}.tar.gz go${GO_VERSION}.${GOOS}-${ARCH}.tar.gz.asc \
   && apt-get remove --purge --autoremove -y ca-certificates curl gnupg dirmngr \
@@ -194,7 +194,7 @@ RUN sapmachine_install() { \
     KEY_IMPORTED=false; \
     for keyserver in hkps://keyserver.ubuntu.com hkps://keys.openpgp.org hkps://pgp.mit.edu; do \
       echo "Trying to import key $key from $keyserver..."; \
-      if gpg --batch --keyserver "$keyserver" --recv-keys "$key" 2>/dev/null; then \
+      if gpg --homedir "$GNUPGHOME" --batch --keyserver "$keyserver" --recv-keys "$key" 2>/dev/null; then \
         echo "Successfully imported key $key from $keyserver"; \
         KEY_IMPORTED=true; \
         break; \
@@ -204,7 +204,7 @@ RUN sapmachine_install() { \
       echo "WARNING: Could not import key $key from any keyserver"; \
     fi; \
   done; \
-  gpg --export CACB9FE09150307D1D22D82962754C3B3ABCFE23 > /etc/apt/trusted.gpg.d/sapmachine.gpg; \
+  gpg --homedir "$GNUPGHOME" --export CACB9FE09150307D1D22D82962754C3B3ABCFE23 > /etc/apt/trusted.gpg.d/sapmachine.gpg; \
   chmod 644 /etc/apt/trusted.gpg.d/sapmachine.gpg; \
   echo "deb http://dist.sapmachine.io/debian/${ARCH}/ ./" | tee /etc/apt/sources.list.d/sapmachine.list; \
   apt-get update; \
@@ -256,11 +256,11 @@ RUN set -ex \
   && curl -fsSLO --compressed ${MAVEN_BASE_URL}/apache-maven-${MAVEN_VERSION}-bin.tar.gz.asc \
   && export GNUPGHOME="$(mktemp -d)" \
   && curl -fsSL https://downloads.apache.org/maven/KEYS -o /tmp/maven-keys.txt \
-  && for key in $(gpg --show-keys --with-colons /tmp/maven-keys.txt 2>/dev/null | awk -F: '/^pub/ {print $5}'); do \
+  && for key in $(gpg --homedir "$GNUPGHOME" --show-keys --with-colons /tmp/maven-keys.txt 2>/dev/null | awk -F: '/^pub/ {print $5}'); do \
     KEY_IMPORTED=false; \
     for keyserver in hkps://keyserver.ubuntu.com hkps://keys.openpgp.org hkps://pgp.mit.edu; do \
       echo "Trying to import key $key from $keyserver..."; \
-      if gpg --batch --keyserver "$keyserver" --recv-keys "$key" 2>/dev/null; then \
+      if gpg --homedir "$GNUPGHOME" --batch --keyserver "$keyserver" --recv-keys "$key" 2>/dev/null; then \
         echo "Successfully imported key $key from $keyserver"; \
         KEY_IMPORTED=true; \
         break; \
@@ -268,11 +268,11 @@ RUN set -ex \
     done; \
     if [ "$KEY_IMPORTED" = "false" ]; then \
       echo "WARNING: Could not import key $key from any keyserver, trying direct import from KEYS file..."; \
-      gpg --import /tmp/maven-keys.txt 2>&1 || true; \
+      gpg --homedir "$GNUPGHOME" --import /tmp/maven-keys.txt 2>&1 || true; \
     fi; \
   done \
   && rm -f /tmp/maven-keys.txt \
-  && gpg --batch --verify apache-maven-${MAVEN_VERSION}-bin.tar.gz.asc apache-maven-${MAVEN_VERSION}-bin.tar.gz \
+  && gpg --homedir "$GNUPGHOME" --batch --verify apache-maven-${MAVEN_VERSION}-bin.tar.gz.asc apache-maven-${MAVEN_VERSION}-bin.tar.gz \
   && mkdir -p ${MAVEN_HOME} ${MAVEN_HOME}/ref \
   && tar -xzf apache-maven-${MAVEN_VERSION}-bin.tar.gz -C ${MAVEN_HOME} --strip-components=1 \
   && rm -rf "$GNUPGHOME" apache-maven-${MAVEN_VERSION}-bin.tar.gz.asc apache-maven-${MAVEN_VERSION}-bin.tar.gz \
