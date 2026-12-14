@@ -682,8 +682,9 @@ jobs:
               BIN="${BINS[$PKG]}"
               DEST="npm-packages/${PKG}/bin"
               mkdir -p "${DEST}"
-              cp "/tmp/mbt-bins/${BIN}" "${DEST}/${BIN}"
-              chmod 755 "${DEST}/${BIN}"
+              BIN_EXT="${BIN##*.}"; [ "$BIN_EXT" = "exe" ] && DEST_NAME="mbt.exe" || DEST_NAME="mbt"
+              cp "/tmp/mbt-bins/${BIN}" "${DEST}/${DEST_NAME}"
+              chmod 755 "${DEST}/${DEST_NAME}"
               # set version in sub-package package.json
               sed -i "s/\"version\": \".*\"/\"version\": \"${MBT_VERSION}\"/" "npm-packages/${PKG}/package.json"
               # fix the optionalDependencies version in sub-package (not needed but keep consistent)
