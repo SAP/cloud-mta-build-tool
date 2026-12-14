@@ -295,7 +295,7 @@ RUN set -ex \
 
 # Install MBT
 RUN set -ex \
-  && npm install -g --unsafe-perm mbt@${MBT_VERSION} \
+  && npm install -g --unsafe-perm mbt@${MBT_VERSION} --min-release-age=0 \
   && npm cache clean -g --force \
   # smoke test
   && echo "mbt ${MBT_VERSION} install smoke test!" \
