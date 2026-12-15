@@ -50,3 +50,11 @@ modules:
     build-parameters:
       requires:
         - name: java-module
+
+  - name: custom-module-hdb
+    type: hdb
+    path: nodejs
+    build-parameters:
+      builder: custom
+      commands:
+        - sh -c 'echo customer builder type hdb'
