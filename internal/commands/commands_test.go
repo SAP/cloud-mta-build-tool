@@ -506,6 +506,26 @@ var _ = Describe("GetModuleSBomGenCommands", func() {
 		Ω(commands).Should(HaveLen(2))
 	})
 
+	It("should use npm SBOM generation for hdb module with custom builder and no sbom-create-commands", func() {
+		module := &mta.Module{
+			Name: "test-hdb-module",
+			Type: "hdb",
+			BuildParams: map[string]interface{}{
+				builderParam: customBuilder,
+				commandsParam: []interface{}{
+					"sh -c 'echo custom builder hdb'",
+				},
+			},
+		}
+
+		loc := dir.Loc{}
+		commands, err := GetModuleSBomGenCommands(&loc, module, "bom", "xml", ".xml")
+
+		Ω(err).Should(Succeed())
+		// hdb uses npm under the hood, so falls back to npm install + cyclonedx-npm
+		Ω(commands).Should(HaveLen(2))
+	})
+
 	It("should skip non-string elements in sbom-create-commands and use remaining valid commands", func() {
 		module := &mta.Module{
 			Name: "test-module",

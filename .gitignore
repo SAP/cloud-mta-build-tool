@@ -13,6 +13,9 @@ config.json
 # Binaries for programs and plugins
 *.so
 *.dylib
+mbt-test
+mbt_test_result.bom.xml
+**/mbt_test_result.bom.xml
 
 # Test binary, build with `go test -c`
 *.test

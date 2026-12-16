@@ -372,7 +372,7 @@ func GetModuleSBomGenCommands(loc *dir.Loc, module *mta.Module,
 		// in case no custom commands are provided use standard way of creating SBOM
 		if len(customSbomGenCmds) == 0 {
 			switch module.Type {
-			case "nodejs":
+			case "nodejs", "hdb":
 				cmd = "npm install"
 				cmds = append(cmds, cmd)
 				cmd = "cyclonedx-npm --output-format " + strings.ToUpper(sbomFileType) + " --spec-version " + cyclonedxNpmSchemaVersion + " --output-file " + sbomFileName + sbomFileSuffix
