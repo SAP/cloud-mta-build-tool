@@ -11,7 +11,7 @@ on:
         options: [patch, minor, major]
 
 jobs:
-  # ─── Step 1: bump version files, commit [skip ci], push tag, run goreleaser ───
+  # ─── Step 1: bump version, commit [skip ci], push tag, goreleaser ────────────
   release-to-github:
     name: Bump version and release to GitHub
     runs-on: ubuntu-latest
@@ -30,8 +30,7 @@ jobs:
           go-version-file: go.mod
 
       - name: Install goreleaser
-        run: |
-          go install github.com/goreleaser/goreleaser/v2@v2.4.8
+        run: go install github.com/goreleaser/goreleaser/v2@v2.4.8
 
       - run: go mod vendor
 
@@ -78,7 +77,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: goreleaser release
 
-  # ─── Step 2: update GitHub Pages docs ────────────────────────────────────────
+  # ─── Step 2: publish GitHub Pages docs ───────────────────────────────────────
   ghpages:
     name: Publish GitHub Pages
     needs: release-to-github
@@ -166,7 +165,7 @@ jobs:
           npm run test
           npm publish
 
-  # ─── Step 4: build and publish Docker images (matrix, after npm is live) ─────
+  # ─── Step 4: build and publish Docker images (after npm is live) ─────────────
   publish-dockerhub:
     name: Publish Docker image Java ${{ matrix.java_version }} / Node ${{ matrix.node_version }}
     needs: publish-npm
@@ -175,32 +174,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - java_version: "11.0.17"
-            node_version: "20.18.1"
-          - java_version: "17.0.13"
-            node_version: "20.18.1"
-          - java_version: "17.0.13"
-            node_version: "22.23.4"
-          - java_version: "17.0.13"
-            node_version: "24.22.1"
-          - java_version: "21.0.4"
-            node_version: "20.18.1"
-          - java_version: "21.0.4"
-            node_version: "22.23.4"
-          - java_version: "21.0.4"
-            node_version: "24.22.1"
-          - java_version: "23.0.1"
-            node_version: "20.18.1"
-          - java_version: "23.0.1"
-            node_version: "22.23.4"
-          - java_version: "23.0.1"
-            node_version: "24.22.1"
-          - java_version: "25.0.2"
-            node_version: "20.18.1"
-          - java_version: "25.0.2"
-            node_version: "22.23.4"
-          - java_version: "25.0.2"
-            node_version: "24.22.1"
+          - { java_version: "11.0.17", node_version: "20.18.1" }
+          - { java_version: "17.0.13", node_version: "20.18.1" }
+          - { java_version: "17.0.13", node_version: "22.23.4" }
+          - { java_version: "17.0.13", node_version: "24.22.1" }
+          - { java_version: "21.0.4",  node_version: "20.18.1" }
+          - { java_version: "21.0.4",  node_version: "22.23.4" }
+          - { java_version: "21.0.4",  node_version: "24.22.1" }
+          - { java_version: "23.0.1",  node_version: "20.18.1" }
+          - { java_version: "23.0.1",  node_version: "22.23.4" }
+          - { java_version: "23.0.1",  node_version: "24.22.1" }
+          - { java_version: "25.0.2",  node_version: "20.18.1" }
+          - { java_version: "25.0.2",  node_version: "22.23.4" }
+          - { java_version: "25.0.2",  node_version: "24.22.1" }
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
