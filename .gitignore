@@ -40,6 +40,11 @@ internal/tpl/MakeFileTest.mta
 Dockerfile
 
 integration/testdata/mta_demo/mta_archives/
+integration/testdata/maven/target/
+cmd/testdata/mta-sbom/java/target/
+cmd/testdata/mta-sbom/mta_archives/
+cmd/testdata/mta-sbom/sbom-gen.xml
+bin/
 docs/site
 .npmrc
 unpacked_bin
