@@ -97,10 +97,11 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
+          token: ${{ secrets.RELEASE_TOKEN }}
+      - name: Install mkdocs-material
+        run: pip install mkdocs-material
       - name: Deploy docs
-        uses: docker://squidfunk/mkdocs-material:4.3.1
-        with:
-          args: mkdocs gh-deploy --config-file docs/mkdocs.yml --remote-branch gh-pages
+        run: mkdocs gh-deploy --config-file docs/mkdocs.yml --remote-branch gh-pages
 
   # ─── Step 4: publish to npm ───────────────────────────────────────────────────
   publish-npm:
@@ -159,6 +160,7 @@ jobs:
         env:
           NODE_AUTH_TOKEN: ${{ secrets.CLOUD_MTA_BOT_NPM_TOKEN }}
         run: |
+          echo "//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}" > ~/.npmrc
           for PKG in mbt-linux-x64 mbt-linux-arm64 mbt-darwin-x64 mbt-darwin-arm64 mbt-win32-x64; do
             echo "Publishing @mbt-binaries/${PKG}..."
             cd npm-packages/${PKG}
