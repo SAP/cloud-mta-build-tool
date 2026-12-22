@@ -108,6 +108,9 @@ jobs:
     name: Publish to npm
     needs: release-to-github
     runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
     env:
       MBT_VERSION: ${{ needs.release-to-github.outputs.mbt_version }}
     steps:
@@ -116,7 +119,6 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '20'
-          registry-url: 'https://registry.npmjs.org'
 
       - name: Rebase to master
         run: |
@@ -157,23 +159,18 @@ jobs:
           done
 
       - name: Publish sub-packages to npm
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.CLOUD_MTA_BOT_NPM_TOKEN }}
         run: |
-          echo "//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}" > ~/.npmrc
           for PKG in mbt-linux-x64 mbt-linux-arm64 mbt-darwin-x64 mbt-darwin-arm64 mbt-win32-x64; do
             echo "Publishing @mbt-binaries/${PKG}..."
             cd npm-packages/${PKG}
-            npm publish --access public
+            npm publish --access public --provenance
             cd $GITHUB_WORKSPACE
           done
 
       - name: Publish main mbt package to npm
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.CLOUD_MTA_BOT_NPM_TOKEN }}
         run: |
           npm run test
-          npm publish
+          npm publish --provenance
 
   # ─── Step 5: build and publish Docker images (after npm is live) ─────────────
   publish-dockerhub:
