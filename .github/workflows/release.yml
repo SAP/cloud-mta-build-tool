@@ -11,9 +11,18 @@ on:
         options: [patch, minor, major]
 
 jobs:
-  # ─── Step 1: bump version, commit [skip ci], push tag, goreleaser ────────────
+  # ─── Step 1: manual approval gate - nothing happens until approved ────────────
+  approve-release:
+    name: Approve release
+    runs-on: ubuntu-latest
+    environment: release
+    steps:
+      - run: echo "Release approved, proceeding with ${{ inputs.bump }} bump"
+
+  # ─── Step 2: bump version, commit [skip ci], push tag, goreleaser ────────────
   release-to-github:
     name: Bump version and release to GitHub
+    needs: approve-release
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -77,7 +86,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: goreleaser release
 
-  # ─── Step 2: publish GitHub Pages docs ───────────────────────────────────────
+  # ─── Step 3: publish GitHub Pages docs ───────────────────────────────────────
   ghpages:
     name: Publish GitHub Pages
     needs: release-to-github
@@ -93,12 +102,11 @@ jobs:
         with:
           args: mkdocs gh-deploy --config-file docs/mkdocs.yml --remote-branch gh-pages
 
-  # ─── Step 3: publish to npm (manual approval gate via environment) ────────────
+  # ─── Step 4: publish to npm ───────────────────────────────────────────────────
   publish-npm:
     name: Publish to npm
     needs: release-to-github
     runs-on: ubuntu-latest
-    environment: release
     env:
       MBT_VERSION: ${{ needs.release-to-github.outputs.mbt_version }}
     steps:
@@ -165,7 +173,7 @@ jobs:
           npm run test
           npm publish
 
-  # ─── Step 4: build and publish Docker images (after npm is live) ─────────────
+  # ─── Step 5: build and publish Docker images (after npm is live) ─────────────
   publish-dockerhub:
     name: Publish Docker image Java ${{ matrix.java_version }} / Node ${{ matrix.node_version }}
     needs: publish-npm
