@@ -94,4 +94,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Build image
-        run: sh $PWD/scripts/build_image ${{ matrix.java_version }} ${{ matrix.node_version }} $(cat ./VERSION)
+        run: |
+          MBT_VERSION=$(npm show mbt version)
+          echo "Using latest published mbt version: ${MBT_VERSION}"
+          sh $PWD/scripts/build_image ${{ matrix.java_version }} ${{ matrix.node_version }} ${MBT_VERSION}
