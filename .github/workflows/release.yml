@@ -163,7 +163,7 @@ jobs:
         run: |
           for PKG in mbt-linux-x64 mbt-linux-arm64 mbt-darwin-x64 mbt-darwin-arm64 mbt-win32-x64; do
             echo "Publishing @mbt-binaries/${PKG}..."
-            cp ${GITHUB_WORKSPACE}/.npmrc npm-packages/${PKG}/.npmrc
+            cp ${NPM_CONFIG_USERCONFIG} npm-packages/${PKG}/.npmrc
             cd npm-packages/${PKG}
             npm publish --access public --provenance
             cd $GITHUB_WORKSPACE
