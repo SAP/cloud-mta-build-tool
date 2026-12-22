@@ -32,7 +32,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
-          token: ${{ secrets.GITHUB_TOKEN }}
+          token: ${{ secrets.RELEASE_TOKEN }}
 
       - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
         with:
@@ -76,9 +76,9 @@ jobs:
                   ./internal/version/version_cfg.go ./Dockerfile_mbtci_template \
                   ./test/goss/goss_template.yaml ./README.md
           git commit --allow-empty -m "[skip ci] Bump version ${MBT_VERSION}"
-          git push origin master
+          git push https://x-access-token:${{ secrets.RELEASE_TOKEN }}@github.com/SAP/cloud-mta-build-tool.git master
           git tag -a v${MBT_VERSION} -m "New release ${MBT_VERSION}"
-          git push origin v${MBT_VERSION}
+          git push https://x-access-token:${{ secrets.RELEASE_TOKEN }}@github.com/SAP/cloud-mta-build-tool.git v${MBT_VERSION}
           echo "mbt_version=${MBT_VERSION}" >> $GITHUB_OUTPUT
 
       - name: Release with goreleaser
