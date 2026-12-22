@@ -108,6 +108,7 @@ jobs:
     name: Publish to npm
     needs: release-to-github
     runs-on: ubuntu-latest
+    environment: release
     permissions:
       id-token: write
       contents: read
