@@ -119,12 +119,12 @@ jobs:
 
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: '20'
+          node-version: '22'
           registry-url: 'https://registry.npmjs.org'
           scope: '@mbt-binaries'
 
       - name: Upgrade npm for OIDC publishing support
-        run: npm install -g npm@latest
+        run: npm install -g npm@11
 
       - name: Rebase to master
         run: |
