@@ -123,6 +123,9 @@ jobs:
           registry-url: 'https://registry.npmjs.org'
           scope: '@mbt-binaries'
 
+      - name: Upgrade npm for OIDC publishing support
+        run: npm install -g npm@latest
+
       - name: Rebase to master
         run: |
           git checkout master
