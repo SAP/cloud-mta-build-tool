@@ -238,6 +238,85 @@ var _ = Describe("mbt build with sbom gen command", func() {
 	})
 })
 
+var _ = Describe("validateOrReplaceModuleSBom", func() {
+	var tmpDir string
+
+	BeforeEach(func() {
+		var err error
+		tmpDir, err = os.MkdirTemp("", "sbom-validate-test-*")
+		Ω(err).ShouldNot(HaveOccurred())
+	})
+	AfterEach(func() {
+		Ω(os.RemoveAll(tmpDir)).Should(Succeed())
+	})
+
+	writeFile := func(name, content string) string {
+		p := filepath.Join(tmpDir, name)
+		Ω(os.WriteFile(p, []byte(content), 0o644)).Should(Succeed())
+		return p
+	}
+
+	It("leaves a valid CycloneDX XML file untouched", func() {
+		validXML := `<?xml version="1.0" encoding="UTF-8"?>
+<bom xmlns="http://cyclonedx.org/schema/bom/1.4" version="1">
+  <metadata>
+    <component type="library"><name>my-module</name></component>
+  </metadata>
+</bom>`
+		p := writeFile("valid.bom.xml", validXML)
+		Ω(validateOrReplaceModuleSBom(p, "my-module")).Should(Succeed())
+		content, err := os.ReadFile(p)
+		Ω(err).ShouldNot(HaveOccurred())
+		Ω(string(content)).Should(ContainSubstring("my-module"))
+		// file must still decode cleanly
+		f, _ := os.Open(p)
+		defer f.Close()
+		bom := new(cdx.BOM)
+		Ω(cdx.NewBOMDecoder(f, cdx.BOMFileFormatXML).Decode(bom)).Should(Succeed())
+	})
+
+	It("replaces an empty file with a minimal valid CycloneDX skeleton", func() {
+		p := writeFile("empty.bom.xml", "")
+		Ω(validateOrReplaceModuleSBom(p, "ui5app")).Should(Succeed())
+		f, err := os.Open(p)
+		Ω(err).ShouldNot(HaveOccurred())
+		defer f.Close()
+		bom := new(cdx.BOM)
+		Ω(cdx.NewBOMDecoder(f, cdx.BOMFileFormatXML).Decode(bom)).Should(Succeed())
+		Ω(bom.Metadata).ShouldNot(BeNil())
+		Ω(bom.Metadata.Component).ShouldNot(BeNil())
+		Ω(bom.Metadata.Component.Name).Should(Equal("ui5app"))
+		Ω(bom.Metadata.Component.Type).Should(Equal(cdx.ComponentTypeLibrary))
+		Ω(bom.Components).Should(BeNil())
+	})
+
+	It("replaces a file containing only whitespace with a minimal valid skeleton", func() {
+		p := writeFile("whitespace.bom.xml", "   \n\t  ")
+		Ω(validateOrReplaceModuleSBom(p, "html5-module")).Should(Succeed())
+		f, err := os.Open(p)
+		Ω(err).ShouldNot(HaveOccurred())
+		defer f.Close()
+		bom := new(cdx.BOM)
+		Ω(cdx.NewBOMDecoder(f, cdx.BOMFileFormatXML).Decode(bom)).Should(Succeed())
+		Ω(bom.Metadata.Component.Name).Should(Equal("html5-module"))
+	})
+
+	It("replaces a malformed XML file with a minimal valid skeleton", func() {
+		p := writeFile("bad.bom.xml", "<this is not valid xml")
+		Ω(validateOrReplaceModuleSBom(p, "broken-module")).Should(Succeed())
+		f, err := os.Open(p)
+		Ω(err).ShouldNot(HaveOccurred())
+		defer f.Close()
+		bom := new(cdx.BOM)
+		Ω(cdx.NewBOMDecoder(f, cdx.BOMFileFormatXML).Decode(bom)).Should(Succeed())
+		Ω(bom.Metadata.Component.Name).Should(Equal("broken-module"))
+	})
+
+	It("returns an error when the path does not exist", func() {
+		Ω(validateOrReplaceModuleSBom(filepath.Join(tmpDir, "nonexistent.bom.xml"), "mod")).Should(HaveOccurred())
+	})
+})
+
 var _ = Describe("deduplicateBOM", func() {
 	ptr := func(s []string) *[]string { return &s }
 	ptrComp := func(c []cdx.Component) *[]cdx.Component { return &c }
