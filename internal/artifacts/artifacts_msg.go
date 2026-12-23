@@ -100,4 +100,5 @@ const (
 	createSBomTargetDirFailedMsg   = `create sbom file target path "%s" failed`
 	mvSBomToTargetDirFailedMsg     = `mv sbom file from "%s" to "%s" failed`
 	genSBomNotSupportedFileTypeMsg = `sbom file type %s is not supported at present`
+	genSBomModuleEmptyMsg          = `module "%s" produced an empty or invalid SBOM (%v); replacing with a minimal valid CycloneDX skeleton`
 )

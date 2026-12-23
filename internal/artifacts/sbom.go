@@ -459,11 +459,55 @@ func generateSBomFiles(loc *dir.Loc, mtaObj *mta.MTA, sBomFileTmpDir string, sbo
 			return err
 		}
 
+		// validate the generated sbom file; if it is empty or not parseable replace it with a
+		// minimal valid CycloneDX skeleton so the merge step and downstream DMS upload don't fail
+		if err := validateOrReplaceModuleSBom(sbomFileTargetPath, moduleName); err != nil {
+			return err
+		}
+
 		// finish generate module sbom log
 		logs.Logger.Infof(genSBomForModuleFinishMsg, moduleName)
 	}
 
 	return nil
+}
+
+// validateOrReplaceModuleSBom tries to decode the CycloneDX XML at path.
+// When the file is empty, missing the root element, or otherwise unparseable
+// (e.g. cyclonedx-npm with --omit dev on a pure-devDependencies project), it
+// overwrites it with a minimal valid CycloneDX 1.4 BOM so that the merge step
+// and the downstream DMS upload do not receive invalid XML.
+func validateOrReplaceModuleSBom(path, moduleName string) error {
+	f, err := os.Open(path)
+	if err != nil {
+		return err
+	}
+
+	bom := new(cdx.BOM)
+	decodeErr := cdx.NewBOMDecoder(f, cdx.BOMFileFormatXML).Decode(bom)
+	f.Close()
+
+	if decodeErr == nil {
+		return nil
+	}
+
+	logs.Logger.Infof(genSBomModuleEmptyMsg, moduleName, decodeErr)
+
+	minimal := cdx.NewBOM()
+	minimal.Metadata = &cdx.Metadata{
+		Component: &cdx.Component{
+			Type: cdx.ComponentTypeLibrary,
+			Name: moduleName,
+		},
+	}
+
+	fw, err := os.OpenFile(path, os.O_RDWR|os.O_TRUNC, 0o644)
+	if err != nil {
+		return err
+	}
+	defer fw.Close()
+
+	return cdx.NewBOMEncoder(fw, cdx.BOMFileFormatXML).SetPretty(true).EncodeVersion(minimal, cdx.SpecVersion1_4)
 }
 
 // ExecuteModuleSBomGenerate - Execute specified modules of MTA project SBOM generation
