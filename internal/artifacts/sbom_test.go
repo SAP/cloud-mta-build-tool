@@ -252,7 +252,7 @@ var _ = Describe("validateOrReplaceModuleSBom", func() {
 
 	writeFile := func(name, content string) string {
 		p := filepath.Join(tmpDir, name)
-		Ω(os.WriteFile(p, []byte(content), 0o644)).Should(Succeed())
+		Ω(os.WriteFile(p, []byte(content), 0o600)).Should(Succeed())
 		return p
 	}
 
