@@ -115,6 +115,7 @@ RUN ARCH= && dpkgArch="$(dpkg --print-architecture)" \
   | cut -d: -f1 \
   | sort -u \
   | xargs -r apt-mark manual \
+  && apt-mark manual libatomic1 libstdc++6 \
   && apt-get purge -y --auto-remove -o APT::AutoRemove::RecommendsImportant=false \
   && ln -s /usr/local/bin/node /usr/local/bin/nodejs \
   # smoke tests
