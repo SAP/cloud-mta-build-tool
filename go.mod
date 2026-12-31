@@ -1,6 +1,6 @@
 module github.com/SAP/cloud-mta-build-tool
 
-go 1.21
+go 1.25.0
 
 require (
 	github.com/CycloneDX/cyclonedx-go v0.9.1
@@ -41,7 +41,7 @@ require (
 	golang.org/x/crypto v0.0.0-20200622213623-75b288015ac9 // indirect
 	golang.org/x/net v0.0.0-20210428140749-89ef3d95e781 // indirect
 	golang.org/x/sys v0.0.0-20220222200937-f2425489ef4c // indirect
-	golang.org/x/text v0.3.6 // indirect
+	golang.org/x/text v0.39.0 // indirect
 	gopkg.in/ini.v1 v1.57.0 // indirect
 	gopkg.in/tomb.v1 v1.0.0-20141024135613-dd632973f1e7 // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
